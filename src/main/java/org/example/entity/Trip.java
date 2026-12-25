@@ -42,6 +42,10 @@ public class Trip extends BaseEntity {
     @ToString.Exclude
     private Vehicle vehicle;
 
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.PERSIST)
+    @ToString.Exclude
+    private Set<Cargo> cargoes;
+
     @ManyToMany
     @JoinTable(
             name = "trip_has_qualification",

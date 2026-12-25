@@ -18,6 +18,10 @@ public class Client extends Person {
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
 
+    @OneToMany(mappedBy = "client")
+    @ToString.Exclude
+    private Set<Cargo> cargoes;
+
     @ManyToMany(mappedBy = "clients")
     @ToString.Exclude
     private Set<TransportCompany> transportCompanies;
