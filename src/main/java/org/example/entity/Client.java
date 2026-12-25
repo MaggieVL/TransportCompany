@@ -22,6 +22,10 @@ public class Client extends Person {
     @ToString.Exclude
     private Set<Cargo> cargoes;
 
+    @OneToMany(mappedBy = "client")
+    @ToString.Exclude
+    private Set<TripClient> tripClients;
+
     @ManyToMany(mappedBy = "clients")
     @ToString.Exclude
     private Set<TransportCompany> transportCompanies;
