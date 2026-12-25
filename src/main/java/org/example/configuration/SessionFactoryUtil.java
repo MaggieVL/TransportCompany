@@ -1,6 +1,6 @@
 package org.example.configuration;
 
-import org.example.entity.TransportCompany;
+import org.example.entity.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
@@ -14,6 +14,9 @@ public class SessionFactoryUtil {
             Configuration configuration = new Configuration();
 
             configuration.addAnnotatedClass(TransportCompany.class);
+            configuration.addAnnotatedClass(Person.class);
+            configuration.addAnnotatedClass(Driver.class);
+            configuration.addAnnotatedClass(Client.class);
 
             ServiceRegistry serviceRegistry
                     = new StandardServiceRegistryBuilder()

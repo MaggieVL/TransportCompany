@@ -3,6 +3,8 @@ package org.example.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Set;
+
 @Entity
 @Table(name = "transport_company")
 @NoArgsConstructor
@@ -23,4 +25,17 @@ public class TransportCompany extends BaseEntity {
 
     @Column(name = "email", nullable = false, length = 100)
     private String email;
+
+    @OneToMany(mappedBy = "transportCompany", cascade = CascadeType.PERSIST)
+    @ToString.Exclude
+    private Set<Driver> drivers;
+
+    @ManyToMany
+    @JoinTable(
+            name = "transport_company_has_client",
+            joinColumns = @JoinColumn(name = "transport_company_id"),
+            inverseJoinColumns = @JoinColumn(name = "client_person_id")
+    )
+    @ToString.Exclude
+    private Set<Client> clients;
 }
