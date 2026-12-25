@@ -21,7 +21,12 @@ public class Driver extends Person {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transport_company_id", nullable = false)
+    @ToString.Exclude
     private TransportCompany transportCompany;
+
+    @OneToMany(mappedBy = "driver")
+    @ToString.Exclude
+    private Set<Trip> trips;
 
     @ManyToMany
     @JoinTable(
