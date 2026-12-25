@@ -20,4 +20,8 @@ public class Qualification extends BaseEntity {
     @ManyToMany(mappedBy = "qualifications")
     @ToString.Exclude
     private Set<Driver> drivers;
+
+    @OneToMany(mappedBy = "qualification")
+    @ToString.Exclude
+    private Set<VehicleType> vehicleTypes;
 }
