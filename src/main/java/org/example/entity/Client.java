@@ -15,7 +15,7 @@ import java.util.Set;
 @PrimaryKeyJoinColumn(name = "person_id")
 public class Client extends Person {
 
-    @Column(name = "email", nullable = false, length = 100)
+    @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
 
     @ManyToMany(mappedBy = "clients")

@@ -12,7 +12,7 @@ import lombok.*;
 @ToString(callSuper = true)
 public class VehicleType extends BaseEntity {
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 100, unique = true)
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)

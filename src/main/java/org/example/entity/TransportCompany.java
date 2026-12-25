@@ -14,16 +14,16 @@ import java.util.Set;
 @ToString(callSuper = true)
 public class TransportCompany extends BaseEntity {
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 100, unique = true)
     private String name;
 
     @Column(name = "address", length = 150)
     private String address;
 
-    @Column(name = "phone_number", nullable = false, length = 20)
+    @Column(name = "phone_number", nullable = false, length = 20, unique = true)
     private String phoneNumber;
 
-    @Column(name = "email", nullable = false, length = 100)
+    @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
 
     @OneToMany(mappedBy = "transportCompany", cascade = CascadeType.PERSIST)
