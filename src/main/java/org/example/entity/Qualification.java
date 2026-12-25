@@ -1,0 +1,23 @@
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+import java.util.Set;
+
+@Entity
+@Table(name = "qualification")
+@Getter
+@Setter
+@ToString(callSuper = true)
+public class Qualification extends BaseEntity {
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @ManyToMany(mappedBy = "qualifications")
+    @ToString.Exclude
+    private Set<Driver> drivers;
+}

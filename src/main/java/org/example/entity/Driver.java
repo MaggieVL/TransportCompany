@@ -6,6 +6,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 @Entity
 @Table(name = "driver")
@@ -21,4 +22,13 @@ public class Driver extends Person {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transport_company_id", nullable = false)
     private TransportCompany transportCompany;
+
+    @ManyToMany
+    @JoinTable(
+            name = "driver_has_qualification",
+            joinColumns = @JoinColumn(name = "driver_person_id"),
+            inverseJoinColumns = @JoinColumn(name = "qualification_id")
+    )
+    @ToString.Exclude
+    private Set<Qualification> qualifications;
 }
