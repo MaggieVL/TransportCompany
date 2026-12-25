@@ -1,6 +1,7 @@
 package org.example.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.util.Set;
@@ -15,10 +16,12 @@ import java.util.Set;
 public class VehicleType extends BaseEntity {
 
     @Column(name = "name", nullable = false, length = 100, unique = true)
+    @NotBlank(message = "Vehicle type name cannot be blank!")
+    @Size(max = 100, message = "Vehicle type name must not exceed 100 characters!")
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "qualification_id", nullable = false)
+    @JoinColumn(name = "qualification_id")
     @ToString.Exclude
     private Qualification qualification;
 

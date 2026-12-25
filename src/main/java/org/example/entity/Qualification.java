@@ -1,6 +1,7 @@
 package org.example.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -15,6 +16,8 @@ import java.util.Set;
 public class Qualification extends BaseEntity {
 
     @Column(name = "name", nullable = false, length = 100, unique = true)
+    @NotBlank(message = "Qualification name cannot be blank!")
+    @Size(max = 100, message = "Qualification name must not exceed 100 characters!")
     private String name;
 
     @OneToMany(mappedBy = "qualification")

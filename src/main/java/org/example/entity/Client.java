@@ -1,6 +1,7 @@
 package org.example.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -16,6 +17,9 @@ import java.util.Set;
 public class Client extends Person {
 
     @Column(name = "email", nullable = false, length = 100, unique = true)
+    @NotBlank(message = "Email cannot be blank!")
+    @Size(max = 100, message = "Email must not exceed 100 characters!")
+    @Email(message = "Email must be valid!")
     private String email;
 
     @OneToMany(mappedBy = "client")
