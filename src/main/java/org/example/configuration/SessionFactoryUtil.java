@@ -19,6 +19,7 @@ public class SessionFactoryUtil {
             configuration.addAnnotatedClass(Client.class);
             configuration.addAnnotatedClass(Qualification.class);
             configuration.addAnnotatedClass(VehicleType.class);
+            configuration.addAnnotatedClass(Vehicle.class);
 
             ServiceRegistry serviceRegistry
                     = new StandardServiceRegistryBuilder()

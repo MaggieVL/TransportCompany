@@ -3,6 +3,8 @@ package org.example.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Set;
+
 @Entity
 @Table(name = "vehicle_type")
 @NoArgsConstructor
@@ -19,4 +21,8 @@ public class VehicleType extends BaseEntity {
     @JoinColumn(name = "qualification_id", nullable = false)
     @ToString.Exclude
     private Qualification qualification;
+
+    @OneToMany(mappedBy = "vehicleType")
+    @ToString.Exclude
+    private Set<Vehicle> vehicles;
 }
