@@ -17,11 +17,15 @@ public class Qualification extends BaseEntity {
     @Column(name = "name", nullable = false, length = 100, unique = true)
     private String name;
 
+    @OneToMany(mappedBy = "qualification")
+    @ToString.Exclude
+    private Set<VehicleType> vehicleTypes;
+
     @ManyToMany(mappedBy = "qualifications")
     @ToString.Exclude
     private Set<Driver> drivers;
 
-    @OneToMany(mappedBy = "qualification")
+    @ManyToMany(mappedBy = "qualifications")
     @ToString.Exclude
-    private Set<VehicleType> vehicleTypes;
+    private Set<Trip> trips;
 }

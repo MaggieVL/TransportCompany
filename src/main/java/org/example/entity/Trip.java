@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "trip")
@@ -40,4 +41,13 @@ public class Trip extends BaseEntity {
     @JoinColumn(name = "vehicle_id", nullable = false)
     @ToString.Exclude
     private Vehicle vehicle;
+
+    @ManyToMany
+    @JoinTable(
+            name = "trip_has_qualification",
+            joinColumns = @JoinColumn(name = "trip_id"),
+            inverseJoinColumns = @JoinColumn(name = "qualification_id")
+    )
+    @ToString.Exclude
+    private Set<Qualification> qualifications;
 }
