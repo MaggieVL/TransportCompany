@@ -13,6 +13,7 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString(callSuper = true)
+@Builder
 public class TransportCompany extends BaseEntity {
 
     @Column(name = "name", nullable = false, length = 100, unique = true)

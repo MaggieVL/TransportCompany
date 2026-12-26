@@ -20,9 +20,11 @@ dependencies {
     annotationProcessor("org.hibernate.orm:hibernate-processor:7.2.26.Final")
     compileOnly("org.projectlombok:lombok:1.18.38")
     annotationProcessor("org.projectlombok:lombok:1.18.38")
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+    testImplementation("com.h2database:h2:2.5.252")
+
 }
 
 tasks.test {
