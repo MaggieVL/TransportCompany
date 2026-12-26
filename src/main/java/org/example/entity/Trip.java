@@ -3,6 +3,7 @@ package org.example.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.validator.ValidTripDates;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -14,6 +15,8 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString(callSuper = true)
+@Builder
+@ValidTripDates
 public class Trip extends BaseEntity {
 
     @Column(name = "origin", nullable = false, length = 100)
@@ -35,8 +38,8 @@ public class Trip extends BaseEntity {
     @PastOrPresent(message = "Start date cannot be in the future!")
     private LocalDateTime startDate;
 
-    @Column(name = "end_date", nullable = false)
-    @NotNull(message = "End date cannot be null!")
+    @Column(name = "end_date")
+    @PastOrPresent(message = "End date cannot be in the future!")
     private LocalDateTime endDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
