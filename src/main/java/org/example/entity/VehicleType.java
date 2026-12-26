@@ -21,8 +21,9 @@ public class VehicleType extends BaseEntity {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "qualification_id")
+    @JoinColumn(name = "qualification_id", nullable = false)
     @ToString.Exclude
+    @NotNull(message = "Qualification cannot be null!")
     private Qualification qualification;
 
     @OneToMany(mappedBy = "vehicleType")
