@@ -19,7 +19,7 @@ public class TransportCompany extends BaseEntity {
     @NotBlank(message = "Company name cannot be blank!")
     @Size(max = 100, message = "Company name must not exceed 100 characters!")
     @Pattern(regexp = "^([A-Z0-9]).*",
-            message = "Company name must start with an uppercase Latin letter!")
+            message = "Company name must start with an uppercase Latin letter or a digit!")
     private String name;
 
     @Column(name = "address", length = 150)
