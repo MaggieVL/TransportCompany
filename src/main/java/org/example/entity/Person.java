@@ -7,7 +7,15 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "person")
+@Table(
+        name = "person",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_person_phone_number",
+                        columnNames = "phone_number"
+                )
+        }
+)
 @Getter
 @Setter
 @ToString
@@ -28,7 +36,7 @@ public class Person extends BaseEntity {
             message = "Last name must start with an uppercase letter and may contain only one hyphen!")
     private String lastName;
 
-    @Column(name = "phone_number", nullable = false, length = 20, unique = true)
+    @Column(name = "phone_number", nullable = false, length = 20)
     @NotBlank(message = "Phone number cannot be blank!")
     @Pattern(regexp = "^\\+[1-9][0-9]{6,14}$",
             message = "Phone number must start with + and contain 7 to 15 digits!")

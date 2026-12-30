@@ -7,7 +7,15 @@ import lombok.*;
 import java.util.Set;
 
 @Entity
-@Table(name = "vehicle_type")
+@Table(
+        name = "vehicle_type",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_vehicle_type_name",
+                        columnNames = "name"
+                )
+        }
+)
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -15,7 +23,7 @@ import java.util.Set;
 @ToString(callSuper = true)
 public class VehicleType extends BaseEntity {
 
-    @Column(name = "name", nullable = false, length = 100, unique = true)
+    @Column(name = "name", nullable = false, length = 100)
     @NotBlank(message = "Vehicle type name cannot be blank!")
     @Size(max = 100, message = "Vehicle type name must not exceed 100 characters!")
     private String name;

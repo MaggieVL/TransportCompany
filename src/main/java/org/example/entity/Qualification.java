@@ -9,13 +9,21 @@ import lombok.ToString;
 import java.util.Set;
 
 @Entity
-@Table(name = "qualification")
+@Table(
+        name = "qualification",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_qualification_name",
+                        columnNames = "name"
+                )
+        }
+)
 @Getter
 @Setter
 @ToString(callSuper = true)
 public class Qualification extends BaseEntity {
 
-    @Column(name = "name", nullable = false, length = 100, unique = true)
+    @Column(name = "name", nullable = false, length = 100)
     @NotBlank(message = "Qualification name cannot be blank!")
     @Size(max = 100, message = "Qualification name must not exceed 100 characters!")
     private String name;

@@ -9,14 +9,22 @@ import lombok.ToString;
 import java.util.Set;
 
 @Entity
-@Table(name = "client")
+@Table(
+        name = "client",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_client_email",
+                        columnNames = "email"
+                )
+        }
+)
 @Getter
 @Setter
 @ToString(callSuper = true)
 @PrimaryKeyJoinColumn(name = "person_id")
 public class Client extends Person {
 
-    @Column(name = "email", nullable = false, length = 100, unique = true)
+    @Column(name = "email", nullable = false, length = 100)
     @NotBlank(message = "Email cannot be blank!")
     @Size(max = 100, message = "Email must not exceed 100 characters!")
     @Email(message = "Email must be valid!")

@@ -7,7 +7,15 @@ import lombok.*;
 import java.util.Set;
 
 @Entity
-@Table(name = "vehicle")
+@Table(
+        name = "vehicle",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_vehicle_vehicle_number",
+                        columnNames = "vehicle_number"
+                )
+        }
+)
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -15,8 +23,7 @@ import java.util.Set;
 @ToString(callSuper = true)
 public class Vehicle extends BaseEntity {
 
-    @Column(name = "vehicle_number", nullable = false,
-            length = 10, unique = true)
+    @Column(name = "vehicle_number", nullable = false, length = 10)
     @NotBlank(message = "Vehicle number cannot be blank!")
     @Size(max = 10, message = "Vehicle number must not exceed 10 characters!")
     @Pattern(regexp = "^[A-Z0-9]+$",

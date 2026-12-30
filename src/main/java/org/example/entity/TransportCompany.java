@@ -7,7 +7,23 @@ import lombok.*;
 import java.util.Set;
 
 @Entity
-@Table(name = "transport_company")
+@Table(
+        name = "transport_company",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_transport_company_name",
+                        columnNames = "name"
+                ),
+                @UniqueConstraint(
+                        name = "uq_transport_company_phone_number",
+                        columnNames = "phone_number"
+                ),
+                @UniqueConstraint(
+                        name = "uq_transport_company_email",
+                        columnNames = "email"
+                )
+        }
+)
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -16,7 +32,7 @@ import java.util.Set;
 @Builder
 public class TransportCompany extends BaseEntity {
 
-    @Column(name = "name", nullable = false, length = 100, unique = true)
+    @Column(name = "name", nullable = false, length = 100)
     @NotBlank(message = "Company name cannot be blank!")
     @Size(max = 100, message = "Company name must not exceed 100 characters!")
     @Pattern(regexp = "^([A-Z0-9]).*",
@@ -27,13 +43,13 @@ public class TransportCompany extends BaseEntity {
     @Size(max = 150, message = "Company address must not exceed 150 characters!")
     private String address;
 
-    @Column(name = "phone_number", nullable = false, length = 20, unique = true)
+    @Column(name = "phone_number", nullable = false, length = 20)
     @NotBlank(message = "Phone number cannot be blank!")
     @Pattern(regexp = "^\\+[1-9][0-9]{6,14}$",
             message = "Phone number must start with + and contain 7 to 15 digits!")
     private String phoneNumber;
 
-    @Column(name = "email", nullable = false, length = 100, unique = true)
+    @Column(name = "email", nullable = false, length = 100)
     @NotBlank(message = "Email cannot be blank!")
     @Size(max = 100, message = "Email must not exceed 100 characters!")
     @Email(message = "Invalid email format!")
