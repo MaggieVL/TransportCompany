@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -74,5 +75,16 @@ public class TransportCompany extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "client_person_id")
     )
     @ToString.Exclude
-    private Set<Client> clients;
+    @Builder.Default
+    private Set<Client> clients = new HashSet<>();
+
+    public void addClient(Client client) {
+        clients.add(client);
+        client.getTransportCompanies().add(this);
+    }
+
+    public void removeClient(Client client) {
+        clients.remove(client);
+        client.getTransportCompanies().remove(this);
+    }
 }

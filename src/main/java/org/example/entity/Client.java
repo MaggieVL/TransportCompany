@@ -1,11 +1,14 @@
 package org.example.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -40,5 +43,5 @@ public class Client extends Person {
 
     @ManyToMany(mappedBy = "clients")
     @ToString.Exclude
-    private Set<TransportCompany> transportCompanies;
+    private Set<TransportCompany> transportCompanies = new HashSet<>();
 }
