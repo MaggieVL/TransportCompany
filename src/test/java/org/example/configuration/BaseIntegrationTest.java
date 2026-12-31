@@ -13,9 +13,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.example.util.TestDataFactory;
 
 public abstract class BaseIntegrationTest {
     protected static SessionFactory sessionFactory;
+    protected static TestDataFactory testDataFactory;
     private static Server webServer;
 
     @BeforeAll
@@ -45,6 +47,8 @@ public abstract class BaseIntegrationTest {
             assertEquals("H2", databaseName,
                     "Tests must use the H2 database!");
         }
+
+        testDataFactory = new TestDataFactory(sessionFactory);
 
         webServer = Server.createWebServer("-web", "-webPort", "8082")
                 .start();

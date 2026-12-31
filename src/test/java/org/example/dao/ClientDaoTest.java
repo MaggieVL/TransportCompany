@@ -1,22 +1,17 @@
 package org.example.dao;
 
+import jakarta.persistence.PersistenceException;
 import org.example.configuration.BaseIntegrationTest;
+import org.example.dto.ClientResponseDto;
 import org.example.entity.Client;
 import org.example.entity.TransportCompany;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
-
 import org.junit.jupiter.api.Test;
-
 import org.junit.jupiter.api.function.Executable;
-import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.sql.SQLException;
-
-import org.example.dto.ClientResponseDto;
-
 import java.util.Comparator;
 import java.util.List;
 
@@ -24,63 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ClientDaoTest extends BaseIntegrationTest {
 
-    private TransportCompany persistTransportCompany(
-            String name, String phoneNumber, String email) {
-
-        TransportCompany company = TransportCompany.builder()
-                .name(name)
-                .address("Sofia, Bulgaria")
-                .phoneNumber(phoneNumber)
-                .email(email)
-                .build();
-
-        try (Session session = sessionFactory.openSession()) {
-            Transaction transaction = session.beginTransaction();
-
-            session.persist(company);
-            transaction.commit();
-        }
-
-        return company;
-    }
-
-    private Client persistClient(String firstName, String lastName,
-                                 String phoneNumber, String email) {
-        Client client = new Client();
-
-        client.setFirstName(firstName);
-        client.setLastName(lastName);
-        client.setPhoneNumber(phoneNumber);
-        client.setEmail(email);
-
-        try (Session session = sessionFactory.openSession()) {
-            Transaction transaction = session.beginTransaction();
-
-            session.persist(client);
-            transaction.commit();
-        }
-
-        return client;
-    }
-
-    private void linkClientToTransportCompany(long transportCompanyId, long clientId) {
-        try (Session session = sessionFactory.openSession()) {
-            Transaction transaction = session.beginTransaction();
-
-            TransportCompany company =
-                    session.find(TransportCompany.class, transportCompanyId);
-
-            Client client = session.find(Client.class, clientId);
-
-            company.addClient(client);
-
-            transaction.commit();
-        }
-    }
-
     @Test
     public void givenClientAndExistingCompany_whenSave_thenClientIsSavedAndLinked() {
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
         Client client = new Client();
@@ -161,13 +102,13 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenDuplicatePhoneNumberOrEmail_whenSave_thenPersistenceException(
             String phoneNumber, String email) {
 
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        Client existingClient = persistClient(
+        Client existingClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888654321", "ivan@example.com");
 
-        linkClientToTransportCompany(company.getId(), existingClient.getId());
+        testDataFactory.linkClientToTransportCompany(company.getId(), existingClient.getId());
 
         Client client = new Client();
 
@@ -219,7 +160,7 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenExistingClientId_whenFindById_thenReturnClient() {
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888654321", "ivan@example.com");
 
         Client clientFound = ClientDao.findById(client.getId());
@@ -243,10 +184,10 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenTwoClients_whenFindAll_thenReturnAllClientResponseDtos() {
-        Client firstClient = persistClient(
+        Client firstClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888654321", "ivan@example.com");
 
-        Client secondClient = persistClient(
+        Client secondClient = testDataFactory.persistClient(
                 "Peter", "Petrov", "+359888111222", "peter@example.com");
 
         List<ClientResponseDto> clients = ClientDao.findAll();
@@ -281,17 +222,17 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToTwoCompanies_whenFindAll_thenReturnClientOnlyOnce() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), client.getId());
-        linkClientToTransportCompany(secondCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(secondCompany.getId(), client.getId());
 
         List<ClientResponseDto> clients = ClientDao.findAll();
 
@@ -308,24 +249,24 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenTwoCompaniesWithDifferentClients_whenFindByTransportCompanyId_thenReturnOnlyCompanyClients() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client firstClient = persistClient(
+        Client firstClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        Client secondClient = persistClient(
+        Client secondClient = testDataFactory.persistClient(
                 "Peter", "Petrov", "+359888333444", "peter@example.com");
 
-        Client thirdClient = persistClient(
+        Client thirdClient = testDataFactory.persistClient(
                 "Maria", "Ivanova", "+359888555666", "maria@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), firstClient.getId());
-        linkClientToTransportCompany(firstCompany.getId(), secondClient.getId());
-        linkClientToTransportCompany(secondCompany.getId(), thirdClient.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), firstClient.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), secondClient.getId());
+        testDataFactory.linkClientToTransportCompany(secondCompany.getId(), thirdClient.getId());
 
         List<ClientResponseDto> clients =
                 ClientDao.findByTransportCompanyId(firstCompany.getId());
@@ -352,7 +293,7 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenCompanyWithoutClients_whenFindByTransportCompanyId_thenReturnEmptyList() {
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
         List<ClientResponseDto> clients =
@@ -375,17 +316,17 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToTwoCompanies_whenFindByTransportCompanyId_thenReturnClientForBothCompanies() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), client.getId());
-        linkClientToTransportCompany(secondCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(secondCompany.getId(), client.getId());
 
         List<ClientResponseDto> firstCompanyClients =
                 ClientDao.findByTransportCompanyId(firstCompany.getId());
@@ -402,7 +343,7 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenExistingClient_whenUpdate_thenClientIsUpdated() {
-        Client originalClient = persistClient(
+        Client originalClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
         Client updatedClient = new Client();
@@ -459,10 +400,10 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenDuplicatePhoneNumberOrEmail_whenUpdate_thenTransactionIsRolledBack(
             String phoneNumber, String email) {
 
-        Client originalClient = persistClient(
+        Client originalClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        Client secondClient = persistClient(
+        Client secondClient = testDataFactory.persistClient(
                 "Peter", "Petrov", "+359888333444", "peter@example.com");
 
         Client updatedClient = new Client();
@@ -505,17 +446,17 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToTwoCompanies_whenUpdate_thenCompanyAssociationsArePreserved() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client originalClient = persistClient(
+        Client originalClient = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), originalClient.getId());
-        linkClientToTransportCompany(secondCompany.getId(), originalClient.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), originalClient.getId());
+        testDataFactory.linkClientToTransportCompany(secondCompany.getId(), originalClient.getId());
 
         Client updatedClient = new Client();
 
@@ -556,16 +497,16 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenExistingClient_whenAddToTransportCompany_thenClientIsLinkedWithoutDuplication() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), client.getId());
 
         ClientDao.addToTransportCompany(secondCompany.getId(), client.getId());
 
@@ -606,7 +547,7 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenNonExistingCompanyId_whenAddToTransportCompany_thenIllegalArgumentException() {
         long nonExistingCompanyId = 999L;
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
         IllegalArgumentException exception = assertThrows(
@@ -634,7 +575,7 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenNonExistingClientId_whenAddToTransportCompany_thenIllegalArgumentException() {
         long nonExistingClientId = 999L;
 
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
         IllegalArgumentException exception = assertThrows(
@@ -661,13 +602,13 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenAlreadyLinkedClient_whenAddToTransportCompany_thenIllegalArgumentException() {
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(company.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(company.getId(), client.getId());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -702,17 +643,17 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToTwoCompanies_whenRemoveFromTransportCompany_thenOtherAssociationIsPreserved() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), client.getId());
-        linkClientToTransportCompany(secondCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(secondCompany.getId(), client.getId());
 
         ClientDao.removeFromTransportCompany(firstCompany.getId(), client.getId());
 
@@ -743,7 +684,7 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenNonExistingCompanyId_whenRemoveFromTransportCompany_thenIllegalArgumentException() {
         long nonExistingCompanyId = 999L;
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
         IllegalArgumentException exception = assertThrows(
@@ -771,7 +712,7 @@ class ClientDaoTest extends BaseIntegrationTest {
     public void givenNonExistingClientId_whenRemoveFromTransportCompany_thenIllegalArgumentException() {
         long nonExistingClientId = 999L;
 
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
         IllegalArgumentException exception = assertThrows(
@@ -798,16 +739,16 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenUnlinkedClient_whenRemoveFromTransportCompany_thenIllegalArgumentException() {
-        TransportCompany firstCompany = persistTransportCompany(
+        TransportCompany firstCompany = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        TransportCompany secondCompany = persistTransportCompany(
+        TransportCompany secondCompany = testDataFactory.persistTransportCompany(
                 "Express Transport", "+359888654321", "express@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(firstCompany.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(firstCompany.getId(), client.getId());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -847,13 +788,13 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToOneCompany_whenRemoveFromTransportCompany_thenClientIsPreserved() {
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(company.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(company.getId(), client.getId());
 
         ClientDao.removeFromTransportCompany(company.getId(), client.getId());
 
@@ -879,7 +820,7 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenExistingClientWithoutAssociations_whenDeleteById_thenClientIsDeleted() {
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
         ClientDao.deleteById(client.getId());
@@ -922,13 +863,13 @@ class ClientDaoTest extends BaseIntegrationTest {
 
     @Test
     public void givenClientLinkedToCompany_whenDeleteById_thenTransactionIsRolledBack() {
-        TransportCompany company = persistTransportCompany(
+        TransportCompany company = testDataFactory.persistTransportCompany(
                 "Fast Transport", "+359888123456", "fast@example.com");
 
-        Client client = persistClient(
+        Client client = testDataFactory.persistClient(
                 "Ivan", "Ivanov", "+359888111222", "ivan@example.com");
 
-        linkClientToTransportCompany(company.getId(), client.getId());
+        testDataFactory.linkClientToTransportCompany(company.getId(), client.getId());
 
         PersistenceException exception = assertThrows(
                 PersistenceException.class,
