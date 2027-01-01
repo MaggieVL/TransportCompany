@@ -6,7 +6,7 @@ import org.example.entity.VehicleType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-
+import org.example.constants.QualificationConstants;
 import java.util.*;
 
 @RequiredArgsConstructor
@@ -33,21 +33,10 @@ public class DataInitializer {
     }
 
     private void initializeQualifications(Session session) {
-        List<String> qualificationNames = List.of(
-                "CATEGORY_B",
-                "CATEGORY_C1",
-                "CATEGORY_C",
-                "CATEGORY_CE",
-                "CATEGORY_D1",
-                "CATEGORY_D",
-                "CATEGORY_DE",
-                "HAZMAT",
-                "FLAMMABLE",
-                "HEAVY_CARGO",
-                "PASSENGERS_OVER_12",
-                "OVERSIZED_CARGO",
-                "TANKER_TRANSPORT"
-        );
+        Set<String> qualificationNames =
+                new HashSet<>(QualificationConstants.DRIVING_CATEGORIES);
+
+        qualificationNames.addAll(QualificationConstants.ADDITIONAL_QUALIFICATIONS);
 
         Set<String> existingQualificationNames = new HashSet<>(
                 session.createQuery(

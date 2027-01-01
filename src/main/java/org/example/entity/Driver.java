@@ -42,5 +42,6 @@ public class Driver extends Person {
             inverseJoinColumns = @JoinColumn(name = "qualification_id")
     )
     @ToString.Exclude
+    @NotEmpty(message = "Driver must have at least one qualification!")
     private Set<Qualification> qualifications;
 }
