@@ -45,4 +45,17 @@ public class Driver extends Person {
     @ToString.Exclude
     @NotEmpty(message = "Driver must have at least one qualification!")
     private Set<Qualification> qualifications = new HashSet<>();
+
+    public void addQualification(Qualification qualification) {
+        qualifications.add(qualification);
+        qualification.getDrivers().add(this);
+    }
+
+    // Removes only the association between a driver and a qualification.
+// TODO: Confirm with the lecturer how to handle qualification removal
+// for drivers with existing trips.
+    public void removeQualification(Qualification qualification) {
+        qualifications.remove(qualification);
+        qualification.getDrivers().remove(this);
+    }
 }

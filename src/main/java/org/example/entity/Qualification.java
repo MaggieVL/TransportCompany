@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import java.util.HashSet;
 
 import java.util.Set;
 
@@ -30,13 +31,13 @@ public class Qualification extends BaseEntity {
 
     @OneToMany(mappedBy = "qualification")
     @ToString.Exclude
-    private Set<VehicleType> vehicleTypes;
+    private Set<VehicleType> vehicleTypes = new HashSet<>();
 
     @ManyToMany(mappedBy = "qualifications")
     @ToString.Exclude
-    private Set<Driver> drivers;
+    private Set<Driver> drivers = new HashSet<>();
 
     @ManyToMany(mappedBy = "qualifications")
     @ToString.Exclude
-    private Set<Trip> trips;
+    private Set<Trip> trips = new HashSet<>();
 }
