@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -36,5 +37,5 @@ public class VehicleType extends BaseEntity {
 
     @OneToMany(mappedBy = "vehicleType")
     @ToString.Exclude
-    private Set<Vehicle> vehicles;
+    private Set<Vehicle> vehicles = new HashSet<>();
 }
