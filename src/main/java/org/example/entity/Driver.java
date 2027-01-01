@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import java.util.HashSet;
 
 import java.math.BigDecimal;
 import java.util.Set;
@@ -33,7 +34,7 @@ public class Driver extends Person {
 
     @OneToMany(mappedBy = "driver")
     @ToString.Exclude
-    private Set<Trip> trips;
+    private Set<Trip> trips = new HashSet<>();
 
     @ManyToMany
     @JoinTable(
@@ -43,5 +44,5 @@ public class Driver extends Person {
     )
     @ToString.Exclude
     @NotEmpty(message = "Driver must have at least one qualification!")
-    private Set<Qualification> qualifications;
+    private Set<Qualification> qualifications = new HashSet<>();
 }
