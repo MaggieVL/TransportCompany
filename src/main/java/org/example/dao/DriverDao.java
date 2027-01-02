@@ -241,25 +241,6 @@ public class DriverDao {
                     "Driver must have at least one qualification!");
         }
 
-        Set<Qualification> qualifications = new HashSet<>(
-                session.createQuery(
-                                "FROM Qualification q WHERE q.id IN (:ids)",
-                                Qualification.class)
-                        .setParameterList("ids", qualificationIds)
-                        .getResultList()
-        );
-
-        Set<Long> missingIds = new HashSet<>(qualificationIds);
-
-        for (Qualification qualification : qualifications) {
-            missingIds.remove(qualification.getId());
-        }
-
-        if (!missingIds.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Unknown qualification IDs: " + missingIds);
-        }
-
-        return qualifications;
+        return QualificationDao.findByIds(session, qualificationIds);
     }
 }
