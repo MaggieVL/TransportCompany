@@ -58,7 +58,8 @@ public class TransportCompany extends BaseEntity {
 
     @OneToMany(mappedBy = "transportCompany", cascade = CascadeType.PERSIST)
     @ToString.Exclude
-    private Set<Driver> drivers;
+    @Builder.Default
+    private Set<Driver> drivers = new HashSet<>();
 
     @OneToMany(mappedBy = "transportCompany", cascade = CascadeType.PERSIST)
     @ToString.Exclude
@@ -67,7 +68,8 @@ public class TransportCompany extends BaseEntity {
 
     @OneToMany(mappedBy = "transportCompany", cascade = CascadeType.PERSIST)
     @ToString.Exclude
-    private Set<Trip> trips;
+    @Builder.Default
+    private Set<Trip> trips = new HashSet<>();
 
     @ManyToMany
     @JoinTable(

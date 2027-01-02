@@ -7,6 +7,7 @@ import org.example.validator.ValidTripDates;
 
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.HashSet;
 
 @Entity
 @Table(name = "trip")
@@ -38,7 +39,8 @@ public class Trip extends BaseEntity {
     @PastOrPresent(message = "Start date cannot be in the future!")
     private LocalDateTime startDate;
 
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
+    @NotNull(message = "End date cannot be null!")
     @PastOrPresent(message = "End date cannot be in the future!")
     private LocalDateTime endDate;
 
@@ -62,11 +64,13 @@ public class Trip extends BaseEntity {
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.PERSIST)
     @ToString.Exclude
-    private Set<Cargo> cargoes;
+    @Builder.Default
+    private Set<Cargo> cargoes = new HashSet<>();
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.PERSIST)
     @ToString.Exclude
-    private Set<TripClient> tripClients;
+    @Builder.Default
+    private Set<TripClient> tripClients = new HashSet<>();
 
     @ManyToMany
     @JoinTable(
@@ -75,5 +79,21 @@ public class Trip extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "qualification_id")
     )
     @ToString.Exclude
-    private Set<Qualification> qualifications;
+    @Builder.Default
+    private Set<Qualification> qualifications = new HashSet<>();
+
+    public void addCargo(Cargo cargo) {
+        cargoes.add(cargo);
+        cargo.setTrip(this);
+    }
+
+    public void addTripClient(TripClient tripClient) {
+        tripClients.add(tripClient);
+        tripClient.setTrip(this);
+    }
+
+    public void addQualification(Qualification qualification) {
+        qualifications.add(qualification);
+        qualification.getTrips().add(this);
+    }
 }

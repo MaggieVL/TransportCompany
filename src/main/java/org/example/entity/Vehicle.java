@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import org.example.validator.ValidVehicleCapacity;
 import org.example.validator.VehicleCapacity;
+import java.util.HashSet;
 
 import java.math.BigDecimal;
 import java.util.Set;
@@ -60,5 +61,5 @@ public class Vehicle extends BaseEntity implements VehicleCapacity {
 
     @OneToMany(mappedBy = "vehicle")
     @ToString.Exclude
-    private Set<Trip> trips;
+    private Set<Trip> trips = new HashSet<>();
 }

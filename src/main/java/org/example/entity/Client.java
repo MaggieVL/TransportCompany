@@ -35,11 +35,11 @@ public class Client extends Person {
 
     @OneToMany(mappedBy = "client")
     @ToString.Exclude
-    private Set<Cargo> cargoes;
+    private Set<Cargo> cargoes = new HashSet<>();
 
     @OneToMany(mappedBy = "client")
     @ToString.Exclude
-    private Set<TripClient> tripClients;
+    private Set<TripClient> tripClients = new HashSet<>();
 
     @ManyToMany(mappedBy = "clients")
     @ToString.Exclude

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -40,7 +41,7 @@ class ValidTripDatesTest {
     }
 
     @Test
-    public void givenOngoingTrip_whenValidate_thenNoViolations() {
+    public void givenNullEndDate_whenValidate_thenConstraintViolation() {
         Trip trip = Trip.builder()
                 .origin("Sofia")
                 .destination("Varna")
@@ -53,7 +54,8 @@ class ValidTripDatesTest {
 
         List<String> messages = validate(trip);
 
-        assertEquals(0, messages.size());
+        assertEquals(1, messages.size());
+        assertEquals("End date cannot be null!", messages.getFirst());
     }
 
     @Test
@@ -113,12 +115,14 @@ class ValidTripDatesTest {
     }
 
     @Test
-    public void givenFutureStartDate_whenValidate_thenConstraintViolation() {
+    public void givenFutureStartAndEndDates_whenValidate_thenConstraintViolations() {
+        LocalDateTime now = LocalDateTime.now();
+
         Trip trip = Trip.builder()
                 .origin("Sofia")
                 .destination("Varna")
-                .startDate(LocalDateTime.now().plusDays(1))
-                .endDate(null)
+                .startDate(now.plusDays(1))
+                .endDate(now.plusDays(2))
                 .transportCompany(new TransportCompany())
                 .driver(new Driver())
                 .vehicle(new Vehicle())
@@ -126,8 +130,9 @@ class ValidTripDatesTest {
 
         List<String> messages = validate(trip);
 
-        assertEquals(1, messages.size());
-        assertEquals("Start date cannot be in the future!", messages.getFirst());
+        assertEquals(2, messages.size());
+        assertTrue(messages.contains("Start date cannot be in the future!"));
+        assertTrue(messages.contains("End date cannot be in the future!"));
     }
 
     @Test
@@ -151,7 +156,7 @@ class ValidTripDatesTest {
     }
 
     @Test
-    public void givenNullStartAndEndDates_whenValidate_thenConstraintViolation() {
+    public void givenNullStartAndEndDates_whenValidate_thenConstraintViolations() {
         Trip trip = Trip.builder()
                 .origin("Sofia")
                 .destination("Varna")
@@ -164,7 +169,8 @@ class ValidTripDatesTest {
 
         List<String> messages = validate(trip);
 
-        assertEquals(1, messages.size());
-        assertEquals("Start date cannot be null!", messages.getFirst());
+        assertEquals(2, messages.size());
+        assertTrue(messages.contains("Start date cannot be null!"));
+        assertTrue(messages.contains("End date cannot be null!"));
     }
 }
