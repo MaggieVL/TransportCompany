@@ -14,7 +14,10 @@ public final class VehicleMapper {
 
     public static Vehicle toEntity(VehicleDto dto) {
         Vehicle vehicle = new Vehicle();
+
         vehicle.setVehicleNumber(dto.getVehicleNumber());
+        vehicle.setLoadCapacity(dto.getLoadCapacity());
+        vehicle.setPassengerCapacity(dto.getPassengerCapacity());
 
         return vehicle;
     }
@@ -23,6 +26,8 @@ public final class VehicleMapper {
         return VehicleDto.builder()
                 .vehicleNumber(vehicle.getVehicleNumber())
                 .vehicleTypeId(vehicle.getVehicleType().getId())
+                .loadCapacity(vehicle.getLoadCapacity())
+                .passengerCapacity(vehicle.getPassengerCapacity())
                 .build();
     }
 
@@ -39,7 +44,9 @@ public final class VehicleMapper {
                 transportCompany.getId(),
                 transportCompany.getName(),
                 qualification.getId(),
-                qualification.getName()
+                qualification.getName(),
+                vehicle.getLoadCapacity(),
+                vehicle.getPassengerCapacity()
         );
     }
 }

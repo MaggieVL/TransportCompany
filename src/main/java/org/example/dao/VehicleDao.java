@@ -15,7 +15,8 @@ public class VehicleDao {
     private static final String VEHICLE_RESPONSE_QUERY =
             "SELECT new org.example.dto.VehicleResponseDto(" +
                     "v.id, v.vehicleNumber, vt.id, vt.name, " +
-                    "tc.id, tc.name, q.id, q.name) " +
+                    "tc.id, tc.name, q.id, q.name, " +
+                    "v.loadCapacity, v.passengerCapacity) " +
                     "FROM Vehicle v " +
                     "JOIN v.vehicleType vt " +
                     "JOIN v.transportCompany tc " +
@@ -34,12 +35,7 @@ public class VehicleDao {
                             "Transport company with id " + transportCompanyId + " does not exist!");
                 }
 
-                VehicleType vehicleType = session.createQuery(
-                                "SELECT vt FROM VehicleType vt " +
-                                        "JOIN FETCH vt.qualification " +
-                                        "WHERE vt.id = :vehicleTypeId", VehicleType.class)
-                        .setParameter("vehicleTypeId", vehicleTypeId)
-                        .uniqueResult();
+                VehicleType vehicleType = VehicleTypeDao.findById(session, vehicleTypeId);
 
                 if (vehicleType == null) {
                     throw new IllegalArgumentException(
@@ -90,9 +86,9 @@ public class VehicleDao {
         }
     }
 
-    // Updates the vehicle number and type while preserving ownership and trip associations.
-// TODO: Clarify whether vehicle type changes should be allowed
-// for vehicles with existing trips after consulting the lecturer.
+    // Updates vehicle details while preserving ownership and trip associations.
+// TODO: Confirm with the lecturer whether vehicle type and capacity
+// changes should be allowed for vehicles with existing trips.
     public static void update(long id, long vehicleTypeId, Vehicle vehicle) {
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
@@ -105,7 +101,7 @@ public class VehicleDao {
                             "Vehicle with id " + id + " does not exist!");
                 }
 
-                VehicleType vehicleType = session.find(VehicleType.class, vehicleTypeId);
+                VehicleType vehicleType = VehicleTypeDao.findById(session, vehicleTypeId);
 
                 if (vehicleType == null) {
                     throw new IllegalArgumentException(
@@ -114,8 +110,9 @@ public class VehicleDao {
 
                 existingVehicle.setVehicleNumber(vehicle.getVehicleNumber());
                 existingVehicle.setVehicleType(vehicleType);
+                existingVehicle.setLoadCapacity(vehicle.getLoadCapacity());
+                existingVehicle.setPassengerCapacity(vehicle.getPassengerCapacity());
 
-                session.persist(existingVehicle);
                 transaction.commit();
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {

@@ -124,8 +124,19 @@ public class TestDataFactory {
     }
 
     public VehicleType persistVehicleType(String name, long qualificationId) {
+        return persistVehicleType(
+                name, qualificationId, new BigDecimal("500.00"), 2);
+    }
+
+    public VehicleType persistVehicleType(String name,
+                                          long qualificationId,
+                                          BigDecimal maxLoadCapacity,
+                                          Integer maxPassengerCapacity) {
         VehicleType vehicleType = new VehicleType();
+
         vehicleType.setName(name);
+        vehicleType.setMaxLoadCapacity(maxLoadCapacity);
+        vehicleType.setMaxPassengerCapacity(maxPassengerCapacity);
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
@@ -157,8 +168,21 @@ public class TestDataFactory {
     public Vehicle persistVehicle(String vehicleNumber,
                                   long transportCompanyId,
                                   long vehicleTypeId) {
+        return persistVehicle(
+                vehicleNumber, transportCompanyId, vehicleTypeId,
+                new BigDecimal("400.00"), 1);
+    }
+
+    public Vehicle persistVehicle(String vehicleNumber,
+                                  long transportCompanyId,
+                                  long vehicleTypeId,
+                                  BigDecimal loadCapacity,
+                                  Integer passengerCapacity) {
         Vehicle vehicle = new Vehicle();
+
         vehicle.setVehicleNumber(vehicleNumber);
+        vehicle.setLoadCapacity(loadCapacity);
+        vehicle.setPassengerCapacity(passengerCapacity);
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();

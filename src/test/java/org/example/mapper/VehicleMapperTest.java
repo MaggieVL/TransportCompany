@@ -1,100 +1,107 @@
 package org.example.mapper;
 
 import org.example.dto.VehicleDto;
+import org.example.dto.VehicleResponseDto;
+import org.example.entity.Qualification;
+import org.example.entity.TransportCompany;
 import org.example.entity.Vehicle;
 import org.example.entity.VehicleType;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import java.math.BigDecimal;
 
-import org.example.dto.VehicleResponseDto;
-import org.example.entity.Qualification;
-import org.example.entity.TransportCompany;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class VehicleMapperTest {
 
     @Test
-    public void givenVehicleDto_whenToEntity_thenVehicleNumberIsMapped() {
+    public void givenVehicleDto_whenToEntity_thenVehicleFieldsAreMapped() {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(4L)
+                .loadCapacity(new BigDecimal("500.00"))
+                .passengerCapacity(4)
                 .build();
 
         Vehicle vehicle = VehicleMapper.toEntity(dto);
 
-        assertNotNull(vehicle);
         assertEquals(dto.getVehicleNumber(), vehicle.getVehicleNumber());
+        assertEquals(dto.getLoadCapacity(), vehicle.getLoadCapacity());
+        assertEquals(dto.getPassengerCapacity(), vehicle.getPassengerCapacity());
     }
 
     @Test
-    public void givenVehicleDto_whenToEntity_thenVehicleTypeAndTransportCompanyAreNull() {
+    public void givenVehicleDto_whenToEntity_thenAssociationsRemainNull() {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(4L)
+                .loadCapacity(new BigDecimal("500.00"))
+                .passengerCapacity(4)
                 .build();
 
         Vehicle vehicle = VehicleMapper.toEntity(dto);
 
-        assertNotNull(vehicle);
         assertNull(vehicle.getVehicleType());
         assertNull(vehicle.getTransportCompany());
     }
 
     @Test
-    public void givenVehicle_whenToDto_thenVehicleDtoIsMappedCorrectly() {
+    public void givenVehicle_whenToDto_thenAllFieldsAreMapped() {
         VehicleType vehicleType = new VehicleType();
         vehicleType.setId(4L);
-        vehicleType.setName("TRUCK");
+        vehicleType.setName("CAR");
 
         Vehicle vehicle = new Vehicle();
         vehicle.setVehicleNumber("CA1234AB");
         vehicle.setVehicleType(vehicleType);
+        vehicle.setLoadCapacity(new BigDecimal("500.00"));
+        vehicle.setPassengerCapacity(4);
 
         VehicleDto dto = VehicleMapper.toDto(vehicle);
 
-        assertNotNull(dto);
         assertEquals(vehicle.getVehicleNumber(), dto.getVehicleNumber());
         assertEquals(vehicleType.getId(), dto.getVehicleTypeId());
+        assertEquals(vehicle.getLoadCapacity(), dto.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), dto.getPassengerCapacity());
     }
 
     @Test
-    public void givenVehicle_whenToResponseDto_thenVehicleResponseDtoIsMappedCorrectly() {
+    public void givenVehicleWithAssociations_whenToResponseDto_thenAllFieldsAreMapped() {
         Qualification qualification = new Qualification();
-        qualification.setId(3L);
-        qualification.setName("CATEGORY_C");
+        qualification.setId(1L);
+        qualification.setName("CATEGORY_B");
 
         VehicleType vehicleType = new VehicleType();
-        vehicleType.setId(4L);
-        vehicleType.setName("TRUCK");
+        vehicleType.setId(2L);
+        vehicleType.setName("CAR");
         vehicleType.setQualification(qualification);
+        vehicleType.setMaxLoadCapacity(new BigDecimal("500.00"));
+        vehicleType.setMaxPassengerCapacity(8);
 
-        TransportCompany transportCompany = TransportCompany.builder()
-                .name("Speed Transport")
-                .address("Sofia")
-                .phoneNumber("+359888123456")
-                .email("speed@example.com")
-                .build();
-
-        transportCompany.setId(2L);
+        TransportCompany company = new TransportCompany();
+        company.setId(3L);
+        company.setName("Sofia Transport");
 
         Vehicle vehicle = new Vehicle();
-        vehicle.setId(1L);
+        vehicle.setId(4L);
         vehicle.setVehicleNumber("CA1234AB");
         vehicle.setVehicleType(vehicleType);
-        vehicle.setTransportCompany(transportCompany);
+        vehicle.setTransportCompany(company);
+        vehicle.setLoadCapacity(new BigDecimal("400.00"));
+        vehicle.setPassengerCapacity(4);
 
-        VehicleResponseDto responseDto = VehicleMapper.toResponseDto(vehicle);
+        VehicleResponseDto dto = VehicleMapper.toResponseDto(vehicle);
 
-        assertNotNull(responseDto);
-        assertEquals(vehicle.getId(), responseDto.getId());
-        assertEquals(vehicle.getVehicleNumber(), responseDto.getVehicleNumber());
-        assertEquals(vehicleType.getId(), responseDto.getVehicleTypeId());
-        assertEquals(vehicleType.getName(), responseDto.getVehicleTypeName());
-        assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
-        assertEquals(transportCompany.getName(), responseDto.getTransportCompanyName());
-        assertEquals(qualification.getId(), responseDto.getRequiredQualificationId());
-        assertEquals(qualification.getName(), responseDto.getRequiredQualificationName());
+        assertEquals(vehicle.getId(), dto.getId());
+        assertEquals(vehicle.getVehicleNumber(), dto.getVehicleNumber());
+        assertEquals(vehicleType.getId(), dto.getVehicleTypeId());
+        assertEquals(vehicleType.getName(), dto.getVehicleTypeName());
+        assertEquals(company.getId(), dto.getTransportCompanyId());
+        assertEquals(company.getName(), dto.getTransportCompanyName());
+        assertEquals(qualification.getId(), dto.getRequiredQualificationId());
+        assertEquals(qualification.getName(), dto.getRequiredQualificationName());
+        assertEquals(vehicle.getLoadCapacity(), dto.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), dto.getPassengerCapacity());
     }
 }

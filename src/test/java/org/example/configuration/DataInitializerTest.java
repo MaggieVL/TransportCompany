@@ -6,6 +6,7 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
 
 import java.util.*;
 
@@ -187,17 +188,20 @@ class DataInitializerTest extends BaseIntegrationTest {
         VehicleType firstVehicleType = new VehicleType();
         firstVehicleType.setName("CAR");
         firstVehicleType.setQualification(firstQualification);
+        firstVehicleType.setMaxLoadCapacity(new BigDecimal("500.00"));
+        firstVehicleType.setMaxPassengerCapacity(8);
 
         VehicleType secondVehicleType = new VehicleType();
         secondVehicleType.setName("TRUCK");
         secondVehicleType.setQualification(secondQualification);
+        secondVehicleType.setMaxLoadCapacity(new BigDecimal("20000.00"));
+        secondVehicleType.setMaxPassengerCapacity(2);
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
 
             session.persist(firstQualification);
             session.persist(secondQualification);
-
             session.persist(firstVehicleType);
             session.persist(secondVehicleType);
 
@@ -227,9 +231,77 @@ class DataInitializerTest extends BaseIntegrationTest {
 
             assertEquals(firstQualification.getId(),
                     firstVehicleTypeFound.getQualification().getId());
-
             assertEquals(secondQualification.getId(),
                     secondVehicleTypeFound.getQualification().getId());
+
+            assertEquals(new BigDecimal("500.00"),
+                    firstVehicleTypeFound.getMaxLoadCapacity());
+            assertEquals(8, firstVehicleTypeFound.getMaxPassengerCapacity());
+
+            assertEquals(new BigDecimal("20000.00"),
+                    secondVehicleTypeFound.getMaxLoadCapacity());
+            assertEquals(2, secondVehicleTypeFound.getMaxPassengerCapacity());
+        }
+    }
+
+    @Test
+    public void givenEmptyDatabase_whenInitialize_thenVehicleTypesHaveCorrectMaxCapacities() {
+        record Capacity(BigDecimal loadCapacity, Integer passengerCapacity) {
+        }
+
+        Map<String, Capacity> expected = Map.ofEntries(
+                Map.entry("CAR", new Capacity(new BigDecimal("500.00"), 8)),
+                Map.entry("VAN", new Capacity(new BigDecimal("1500.00"), 8)),
+                Map.entry("LIGHT_TRUCK", new Capacity(new BigDecimal("4000.00"), 2)),
+                Map.entry("TRUCK", new Capacity(new BigDecimal("20000.00"), 2)),
+                Map.entry("SEMI_TRUCK", new Capacity(new BigDecimal("25000.00"), 2)),
+                Map.entry("CISTERN", new Capacity(new BigDecimal("20000.00"), 2)),
+                Map.entry("SEMI_TRAILER_TANKER", new Capacity(new BigDecimal("25000.00"), 2)),
+                Map.entry("MINIBUS", new Capacity(new BigDecimal("1000.00"), 16)),
+                Map.entry("BUS", new Capacity(new BigDecimal("3000.00"), 80)),
+                Map.entry("BUS_WITH_TRAILER", new Capacity(new BigDecimal("8000.00"), 80))
+        );
+
+        dataInitializer.initialize();
+
+        try (Session session = sessionFactory.openSession()) {
+            List<VehicleType> vehicleTypes = session.createQuery(
+                            "FROM VehicleType", VehicleType.class)
+                    .getResultList();
+
+            assertEquals(10, vehicleTypes.size());
+
+            Map<String, Capacity> actual = new HashMap<>();
+
+            for (VehicleType vehicleType : vehicleTypes) {
+                actual.put(vehicleType.getName(), new Capacity(
+                        vehicleType.getMaxLoadCapacity(),
+                        vehicleType.getMaxPassengerCapacity()));
+            }
+
+            assertEquals(expected, actual);
+        }
+    }
+
+    @Test
+    public void givenExistingVehicleTypeWithDifferentCapacities_whenInitialize_thenCapacitiesAreUpdated() {
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("300.00"), 4);
+
+        dataInitializer.initialize();
+
+        try (Session session = sessionFactory.openSession()) {
+            VehicleType updatedVehicleType =
+                    session.find(VehicleType.class, vehicleType.getId());
+
+            assertNotNull(updatedVehicleType);
+            assertEquals(vehicleType.getId(), updatedVehicleType.getId());
+            assertEquals("CAR", updatedVehicleType.getName());
+            assertEquals(categoryB.getId(), updatedVehicleType.getQualification().getId());
+            assertEquals(new BigDecimal("500.00"), updatedVehicleType.getMaxLoadCapacity());
+            assertEquals(8, updatedVehicleType.getMaxPassengerCapacity());
         }
     }
 }

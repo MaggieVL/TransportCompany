@@ -52,6 +52,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle vehicle = new Vehicle();
         vehicle.setVehicleNumber("CA1234AB");
+        vehicle.setLoadCapacity(new BigDecimal("400.00"));
+        vehicle.setPassengerCapacity(1);
 
         VehicleDao.save(
                 transportCompany.getId(),
@@ -65,6 +67,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
             assertNotNull(vehicleFound);
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(transportCompany.getId(),
                     vehicleFound.getTransportCompany().getId());
             assertEquals(vehicleType.getId(),
@@ -83,6 +87,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle vehicle = new Vehicle();
         vehicle.setVehicleNumber("CA1234AB");
+        vehicle.setLoadCapacity(new BigDecimal("400.00"));
+        vehicle.setPassengerCapacity(1);
 
         long nonExistingCompanyId = 999L;
 
@@ -125,6 +131,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle vehicle = new Vehicle();
         vehicle.setVehicleNumber("CA1234AB");
+        vehicle.setLoadCapacity(new BigDecimal("400.00"));
+        vehicle.setPassengerCapacity(1);
 
         long nonExistingVehicleTypeId = 999L;
 
@@ -181,6 +189,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle duplicateVehicle = new Vehicle();
         duplicateVehicle.setVehicleNumber("CA1234AB");
+        duplicateVehicle.setLoadCapacity(new BigDecimal("400.00"));
+        duplicateVehicle.setPassengerCapacity(1);
 
         PersistenceException exception = assertThrows(
                 PersistenceException.class,
@@ -217,6 +227,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
             assertNotNull(vehicleFound);
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(transportCompany.getId(),
                     vehicleFound.getTransportCompany().getId());
             assertEquals(vehicleType.getId(),
@@ -252,6 +264,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
         assertNotNull(vehicleFound);
         assertEquals(vehicle.getId(), vehicleFound.getId());
         assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+        assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+        assertEquals(1, vehicleFound.getPassengerCapacity());
 
         assertTrue(Hibernate.isInitialized(vehicleFound.getTransportCompany()));
         assertTrue(Hibernate.isInitialized(vehicleFound.getVehicleType()));
@@ -344,6 +358,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
         assertEquals("Speed Transport", firstVehicleDto.getTransportCompanyName());
         assertEquals(firstQualification.getId(), firstVehicleDto.getRequiredQualificationId());
         assertEquals("CATEGORY_C", firstVehicleDto.getRequiredQualificationName());
+        assertEquals(firstVehicle.getLoadCapacity(), firstVehicleDto.getLoadCapacity());
+        assertEquals(firstVehicle.getPassengerCapacity(), firstVehicleDto.getPassengerCapacity());
 
         assertEquals(secondVehicle.getId(), secondVehicleDto.getId());
         assertEquals("CB5678CD", secondVehicleDto.getVehicleNumber());
@@ -353,6 +369,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
         assertEquals("Express Transport", secondVehicleDto.getTransportCompanyName());
         assertEquals(secondQualification.getId(), secondVehicleDto.getRequiredQualificationId());
         assertEquals("CATEGORY_D", secondVehicleDto.getRequiredQualificationName());
+        assertEquals(secondVehicle.getLoadCapacity(), secondVehicleDto.getLoadCapacity());
+        assertEquals(secondVehicle.getPassengerCapacity(), secondVehicleDto.getPassengerCapacity());
     }
 
     @Test
@@ -420,11 +438,15 @@ class VehicleDaoTest extends BaseIntegrationTest {
         assertEquals("CA1234AB", firstVehicleDto.getVehicleNumber());
         assertEquals(firstCompany.getId(), firstVehicleDto.getTransportCompanyId());
         assertEquals("Speed Transport", firstVehicleDto.getTransportCompanyName());
+        assertEquals(firstVehicle.getLoadCapacity(), firstVehicleDto.getLoadCapacity());
+        assertEquals(firstVehicle.getPassengerCapacity(), firstVehicleDto.getPassengerCapacity());
 
         assertEquals(secondVehicle.getId(), secondVehicleDto.getId());
         assertEquals("CB5678CD", secondVehicleDto.getVehicleNumber());
         assertEquals(firstCompany.getId(), secondVehicleDto.getTransportCompanyId());
         assertEquals("Speed Transport", secondVehicleDto.getTransportCompanyName());
+        assertEquals(secondVehicle.getLoadCapacity(), secondVehicleDto.getLoadCapacity());
+        assertEquals(secondVehicle.getPassengerCapacity(), secondVehicleDto.getPassengerCapacity());
     }
 
     @Test
@@ -486,6 +508,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber("CB5678CD");
+        updatedVehicle.setLoadCapacity(new BigDecimal("450.00"));
+        updatedVehicle.setPassengerCapacity(2);
 
         VehicleDao.update(
                 originalVehicle.getId(),
@@ -515,6 +539,9 @@ class VehicleDaoTest extends BaseIntegrationTest {
                     vehicleFound.getTransportCompany().getId());
             assertEquals("Speed Transport",
                     vehicleFound.getTransportCompany().getName());
+
+            assertEquals(new BigDecimal("450.00"), vehicleFound.getLoadCapacity());
+            assertEquals(2, vehicleFound.getPassengerCapacity());
         }
     }
 
@@ -529,6 +556,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber("CB5678CD");
+        updatedVehicle.setLoadCapacity(new BigDecimal("450.00"));
+        updatedVehicle.setPassengerCapacity(2);
 
         long nonExistingVehicleId = 999L;
 
@@ -585,6 +614,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber("CB5678CD");
+        updatedVehicle.setLoadCapacity(new BigDecimal("450.00"));
+        updatedVehicle.setPassengerCapacity(2);
 
         long nonExistingVehicleTypeId = 999L;
 
@@ -629,6 +660,9 @@ class VehicleDaoTest extends BaseIntegrationTest {
                     vehicleFound.getTransportCompany().getId());
             assertEquals("Speed Transport",
                     vehicleFound.getTransportCompany().getName());
+
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
         }
     }
 
@@ -671,6 +705,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber(secondVehicle.getVehicleNumber());
+        updatedVehicle.setLoadCapacity(new BigDecimal("450.00"));
+        updatedVehicle.setPassengerCapacity(2);
 
         PersistenceException exception = assertThrows(
                 PersistenceException.class,
@@ -717,6 +753,9 @@ class VehicleDaoTest extends BaseIntegrationTest {
                     vehicleFound.getTransportCompany().getId());
             assertEquals("Speed Transport",
                     vehicleFound.getTransportCompany().getName());
+
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
         }
     }
 
@@ -752,6 +791,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber(originalVehicle.getVehicleNumber());
+        updatedVehicle.setLoadCapacity(new BigDecimal("400.00"));
+        updatedVehicle.setPassengerCapacity(1);
 
         VehicleDao.update(
                 originalVehicle.getId(),
@@ -766,6 +807,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
 
             assertEquals(updatedVehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
@@ -809,6 +852,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber("CB5678CD");
+        updatedVehicle.setLoadCapacity(new BigDecimal("400.00"));
+        updatedVehicle.setPassengerCapacity(1);
 
         VehicleDao.update(
                 originalVehicle.getId(),
@@ -823,6 +868,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CB5678CD", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
 
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
@@ -838,6 +885,74 @@ class VehicleDaoTest extends BaseIntegrationTest {
                     vehicleFound.getTransportCompany().getId());
             assertEquals("Speed Transport",
                     vehicleFound.getTransportCompany().getName());
+        }
+    }
+
+    @Test
+    public void givenOnlyLoadCapacityChanged_whenUpdate_thenOtherVehicleDataIsPreserved() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle originalVehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        Vehicle updatedVehicle = new Vehicle();
+        updatedVehicle.setVehicleNumber(originalVehicle.getVehicleNumber());
+        updatedVehicle.setLoadCapacity(new BigDecimal("450.00"));
+        updatedVehicle.setPassengerCapacity(originalVehicle.getPassengerCapacity());
+
+        VehicleDao.update(originalVehicle.getId(), vehicleType.getId(), updatedVehicle);
+
+        try (Session session = sessionFactory.openSession()) {
+            Vehicle vehicleFound = session.find(Vehicle.class, originalVehicle.getId());
+
+            assertNotNull(vehicleFound);
+            assertEquals(originalVehicle.getId(), vehicleFound.getId());
+            assertEquals(originalVehicle.getVehicleNumber(), vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("450.00"), vehicleFound.getLoadCapacity());
+            assertEquals(originalVehicle.getPassengerCapacity(), vehicleFound.getPassengerCapacity());
+            assertEquals(vehicleType.getId(), vehicleFound.getVehicleType().getId());
+            assertEquals(company.getId(), vehicleFound.getTransportCompany().getId());
+        }
+    }
+
+    @Test
+    public void givenOnlyPassengerCapacityChanged_whenUpdate_thenOtherVehicleDataIsPreserved() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle originalVehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        Vehicle updatedVehicle = new Vehicle();
+        updatedVehicle.setVehicleNumber(originalVehicle.getVehicleNumber());
+        updatedVehicle.setLoadCapacity(originalVehicle.getLoadCapacity());
+        updatedVehicle.setPassengerCapacity(6);
+
+        VehicleDao.update(originalVehicle.getId(), vehicleType.getId(), updatedVehicle);
+
+        try (Session session = sessionFactory.openSession()) {
+            Vehicle vehicleFound = session.find(Vehicle.class, originalVehicle.getId());
+
+            assertNotNull(vehicleFound);
+            assertEquals(originalVehicle.getId(), vehicleFound.getId());
+            assertEquals(originalVehicle.getVehicleNumber(), vehicleFound.getVehicleNumber());
+            assertEquals(originalVehicle.getLoadCapacity(), vehicleFound.getLoadCapacity());
+            assertEquals(6, vehicleFound.getPassengerCapacity());
+            assertEquals(vehicleType.getId(), vehicleFound.getVehicleType().getId());
+            assertEquals(company.getId(), vehicleFound.getTransportCompany().getId());
         }
     }
 
@@ -886,6 +1001,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
 
         Vehicle updatedVehicle = new Vehicle();
         updatedVehicle.setVehicleNumber("CB5678CD");
+        updatedVehicle.setLoadCapacity(new BigDecimal("400.00"));
+        updatedVehicle.setPassengerCapacity(1);
 
         VehicleDao.update(
                 originalVehicle.getId(),
@@ -900,6 +1017,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CB5678CD", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
@@ -916,6 +1035,7 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertEquals(driver.getId(), tripFound.getDriver().getId());
             assertEquals(transportCompany.getId(),
                     tripFound.getTransportCompany().getId());
+
         }
     }
 
@@ -1055,6 +1175,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(vehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
@@ -1118,6 +1240,8 @@ class VehicleDaoTest extends BaseIntegrationTest {
             assertNotNull(secondVehicleFound);
             assertEquals(secondVehicle.getId(), secondVehicleFound.getId());
             assertEquals("CB5678CD", secondVehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), secondVehicleFound.getLoadCapacity());
+            assertEquals(1, secondVehicleFound.getPassengerCapacity());
 
             assertEquals(transportCompany.getId(),
                     secondVehicleFound.getTransportCompany().getId());

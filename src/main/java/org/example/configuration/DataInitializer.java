@@ -8,6 +8,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.example.constants.QualificationConstants;
 import java.util.*;
+import java.math.BigDecimal;
 
 @RequiredArgsConstructor
 public class DataInitializer {
@@ -55,17 +56,33 @@ public class DataInitializer {
     }
 
     private void initializeVehicleTypes(Session session) {
-        Map<String, String> vehicleTypes = Map.ofEntries(
-                Map.entry("CAR", "CATEGORY_B"),
-                Map.entry("VAN", "CATEGORY_B"),
-                Map.entry("LIGHT_TRUCK", "CATEGORY_C1"),
-                Map.entry("TRUCK", "CATEGORY_C"),
-                Map.entry("SEMI_TRUCK", "CATEGORY_CE"),
-                Map.entry("CISTERN", "CATEGORY_C"),
-                Map.entry("SEMI_TRAILER_TANKER", "CATEGORY_CE"),
-                Map.entry("MINIBUS", "CATEGORY_D1"),
-                Map.entry("BUS", "CATEGORY_D"),
-                Map.entry("BUS_WITH_TRAILER", "CATEGORY_DE")
+        record VehicleTypeData(
+                String qualificationName,
+                BigDecimal maxLoadCapacity,
+                Integer maxPassengerCapacity) {
+        }
+
+        Map<String, VehicleTypeData> vehicleTypes = Map.ofEntries(
+                Map.entry("CAR", new VehicleTypeData(
+                        "CATEGORY_B", new BigDecimal("500.00"), 8)),
+                Map.entry("VAN", new VehicleTypeData(
+                        "CATEGORY_B", new BigDecimal("1500.00"), 8)),
+                Map.entry("LIGHT_TRUCK", new VehicleTypeData(
+                        "CATEGORY_C1", new BigDecimal("4000.00"), 2)),
+                Map.entry("TRUCK", new VehicleTypeData(
+                        "CATEGORY_C", new BigDecimal("20000.00"), 2)),
+                Map.entry("SEMI_TRUCK", new VehicleTypeData(
+                        "CATEGORY_CE", new BigDecimal("25000.00"), 2)),
+                Map.entry("CISTERN", new VehicleTypeData(
+                        "CATEGORY_C", new BigDecimal("20000.00"), 2)),
+                Map.entry("SEMI_TRAILER_TANKER", new VehicleTypeData(
+                        "CATEGORY_CE", new BigDecimal("25000.00"), 2)),
+                Map.entry("MINIBUS", new VehicleTypeData(
+                        "CATEGORY_D1", new BigDecimal("1000.00"), 16)),
+                Map.entry("BUS", new VehicleTypeData(
+                        "CATEGORY_D", new BigDecimal("3000.00"), 80)),
+                Map.entry("BUS_WITH_TRAILER", new VehicleTypeData(
+                        "CATEGORY_DE", new BigDecimal("8000.00"), 80))
         );
 
         List<Qualification> qualifications = session.createQuery(
@@ -78,30 +95,41 @@ public class DataInitializer {
             qualificationsByName.put(qualification.getName(), qualification);
         }
 
-        Set<String> existingVehicleTypeNames = new HashSet<>(
-                session.createQuery(
-                                "SELECT vt.name FROM VehicleType vt", String.class)
-                        .getResultList()
-        );
+        List<VehicleType> existingVehicleTypes = session.createQuery(
+                        "FROM VehicleType", VehicleType.class)
+                .getResultList();
 
-        for (Map.Entry<String, String> entry : vehicleTypes.entrySet()) {
+        Map<String, VehicleType> vehicleTypesByName = new HashMap<>();
+
+        for (VehicleType vehicleType : existingVehicleTypes) {
+            vehicleTypesByName.put(vehicleType.getName(), vehicleType);
+        }
+
+        for (Map.Entry<String, VehicleTypeData> entry : vehicleTypes.entrySet()) {
             String vehicleTypeName = entry.getKey();
-            String qualificationName = entry.getValue();
+            VehicleTypeData data = entry.getValue();
 
-            if (!existingVehicleTypeNames.contains(vehicleTypeName)) {
+            VehicleType vehicleType = vehicleTypesByName.get(vehicleTypeName);
+
+            if (vehicleType == null) {
                 Qualification qualification =
-                        qualificationsByName.get(qualificationName);
+                        qualificationsByName.get(data.qualificationName());
 
                 if (qualification == null) {
                     throw new IllegalStateException(
-                            "Qualification " + qualificationName + " does not exist!");
+                            "Qualification " + data.qualificationName() + " does not exist!");
                 }
 
-                VehicleType vehicleType = new VehicleType();
+                vehicleType = new VehicleType();
                 vehicleType.setName(vehicleTypeName);
                 vehicleType.setQualification(qualification);
+                vehicleType.setMaxLoadCapacity(data.maxLoadCapacity());
+                vehicleType.setMaxPassengerCapacity(data.maxPassengerCapacity());
 
                 session.persist(vehicleType);
+            } else {
+                vehicleType.setMaxLoadCapacity(data.maxLoadCapacity());
+                vehicleType.setMaxPassengerCapacity(data.maxPassengerCapacity());
             }
         }
     }

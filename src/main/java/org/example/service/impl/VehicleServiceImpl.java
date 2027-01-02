@@ -10,7 +10,8 @@ import org.example.exception.DatabaseExceptionHandler;
 import org.example.mapper.VehicleMapper;
 import org.example.service.VehicleService;
 import org.example.util.ValidationUtil;
-
+import org.example.dao.VehicleTypeDao;
+import org.example.entity.VehicleType;
 import java.util.List;
 
 public class VehicleServiceImpl implements VehicleService {
@@ -18,6 +19,7 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     public VehicleResponseDto createVehicle(long transportCompanyId, VehicleDto dto) {
         ValidationUtil.validate(dto);
+        validateVehicleCapacity(dto);
 
         Vehicle vehicle = VehicleMapper.toEntity(dto);
 
@@ -57,12 +59,13 @@ public class VehicleServiceImpl implements VehicleService {
         return VehicleDao.findByTransportCompanyId(transportCompanyId);
     }
 
-    // Updates the vehicle number and type while preserving ownership and trip associations.
-// TODO: Clarify with the lecturer whether vehicle type changes should be allowed
-// for vehicles with existing trips.
+    // Updates vehicle details while preserving ownership and trip associations.
+// TODO: Confirm with the lecturer whether vehicle type and capacity
+// changes should be allowed for vehicles with existing trips.
     @Override
     public VehicleResponseDto updateVehicle(long id, VehicleDto dto) {
         ValidationUtil.validate(dto);
+        validateVehicleCapacity(dto);
 
         Vehicle vehicle = VehicleMapper.toEntity(dto);
 
@@ -84,6 +87,27 @@ public class VehicleServiceImpl implements VehicleService {
             VehicleDao.deleteById(id);
         } catch (PersistenceException e) {
             throw DatabaseExceptionHandler.handle(e);
+        }
+    }
+
+    private void validateVehicleCapacity(VehicleDto dto) {
+        VehicleType vehicleType = VehicleTypeDao.findById(dto.getVehicleTypeId());
+
+        if (vehicleType == null) {
+            throw new IllegalArgumentException(
+                    "Vehicle type with id " + dto.getVehicleTypeId() + " does not exist!");
+        }
+
+        if (dto.getLoadCapacity().compareTo(vehicleType.getMaxLoadCapacity()) > 0) {
+            throw new IllegalArgumentException(
+                    "Load capacity cannot exceed " + vehicleType.getMaxLoadCapacity()
+                            + " kg for vehicle type " + vehicleType.getName() + "!");
+        }
+
+        if (dto.getPassengerCapacity() > vehicleType.getMaxPassengerCapacity()) {
+            throw new IllegalArgumentException(
+                    "Passenger capacity cannot exceed " + vehicleType.getMaxPassengerCapacity()
+                            + " for vehicle type " + vehicleType.getName() + "!");
         }
     }
 }

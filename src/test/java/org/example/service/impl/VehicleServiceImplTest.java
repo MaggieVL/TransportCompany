@@ -1,40 +1,25 @@
 package org.example.service.impl;
 
+import jakarta.persistence.PersistenceException;
+import jakarta.validation.ConstraintViolationException;
 import org.example.configuration.BaseIntegrationTest;
-import org.example.service.VehicleService;
-
 import org.example.dto.VehicleDto;
 import org.example.dto.VehicleResponseDto;
-import org.example.entity.Qualification;
-import org.example.entity.TransportCompany;
-import org.example.entity.Vehicle;
-import org.example.entity.VehicleType;
+import org.example.entity.*;
+import org.example.service.VehicleService;
 import org.hibernate.Session;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import org.example.entity.Driver;
-import org.example.entity.Trip;
-
-import java.math.BigDecimal;
-import java.util.Set;
-
-import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.math.BigDecimal;
 import java.sql.SQLException;
-import jakarta.persistence.PersistenceException;
-
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class VehicleServiceImplTest extends BaseIntegrationTest {
 
@@ -59,6 +44,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         VehicleResponseDto responseDto =
@@ -67,6 +54,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertTrue(responseDto.getId() > 0);
         assertEquals("CA1234AB", responseDto.getVehicleNumber());
+        assertEquals(dto.getLoadCapacity(), responseDto.getLoadCapacity());
+        assertEquals(dto.getPassengerCapacity(), responseDto.getPassengerCapacity());
         assertEquals(vehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("TRUCK", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -81,6 +70,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(responseDto.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(dto.getLoadCapacity(), vehicleFound.getLoadCapacity());
+            assertEquals(dto.getPassengerCapacity(), vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
@@ -113,6 +104,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber(vehicleNumber)
                 .vehicleTypeId(validVehicleTypeId ? vehicleType.getId() : 0L)
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         ConstraintViolationException exception = assertThrows(
@@ -155,6 +148,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         long nonExistingCompanyId = 999L;
@@ -197,6 +192,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(nonExistingVehicleTypeId)
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         IllegalArgumentException exception = assertThrows(
@@ -249,6 +246,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CA1234AB")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         IllegalArgumentException exception = assertThrows(
@@ -280,12 +279,140 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
 
             assertNotNull(vehicleFound);
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(transportCompany.getId(),
                     vehicleFound.getTransportCompany().getId());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
         }
     }
+
+    @Test
+    public void givenLoadCapacityAboveMaximum_whenCreateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CA1234AB")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("500.01"))
+                .passengerCapacity(4)
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.createVehicle(company.getId(), dto)
+        );
+
+        assertEquals(
+                "Load capacity cannot exceed 500.00 kg for vehicle type CAR!",
+                exception.getMessage()
+        );
+
+        assertTrue(vehicleService.getAllVehicles().isEmpty());
+    }
+
+    @Test
+    public void givenPassengerCapacityAboveMaximum_whenCreateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CA1234AB")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(9)
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.createVehicle(company.getId(), dto)
+        );
+
+        assertEquals(
+                "Passenger capacity cannot exceed 8 for vehicle type CAR!",
+                exception.getMessage()
+        );
+
+        assertTrue(vehicleService.getAllVehicles().isEmpty());
+    }
+
+    @Test
+    public void givenMaximumCapacities_whenCreateVehicle_thenVehicleIsCreated() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CA1234AB")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("500.00"))
+                .passengerCapacity(8)
+                .build();
+
+        VehicleResponseDto responseDto =
+                vehicleService.createVehicle(company.getId(), dto);
+
+        assertEquals(dto.getLoadCapacity(), responseDto.getLoadCapacity());
+        assertEquals(dto.getPassengerCapacity(), responseDto.getPassengerCapacity());
+
+        try (Session session = sessionFactory.openSession()) {
+            Vehicle vehicleFound = session.find(Vehicle.class, responseDto.getId());
+
+            assertNotNull(vehicleFound);
+            assertEquals(dto.getLoadCapacity(), vehicleFound.getLoadCapacity());
+            assertEquals(dto.getPassengerCapacity(), vehicleFound.getPassengerCapacity());
+        }
+    }
+
+    @Test
+    public void givenBothCapacitiesZero_whenCreateVehicle_thenConstraintViolationException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CA1234AB")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("0.00"))
+                .passengerCapacity(0)
+                .build();
+
+        ConstraintViolationException exception = assertThrows(
+                ConstraintViolationException.class,
+                () -> vehicleService.createVehicle(company.getId(), dto)
+        );
+
+        assertEquals(1, exception.getConstraintViolations().size());
+
+        assertEquals(
+                "Load capacity and passenger capacity cannot both be zero!",
+                exception.getConstraintViolations().iterator().next().getMessage()
+        );
+
+        assertTrue(vehicleService.getAllVehicles().isEmpty());
+    }
+
+
 
     @Test
     public void givenExistingVehicleId_whenGetVehicleById_thenReturnVehicleResponseDto() {
@@ -316,6 +443,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertEquals(vehicle.getId(), responseDto.getId());
         assertEquals("CA1234AB", responseDto.getVehicleNumber());
+        assertEquals(new BigDecimal("400.00"), responseDto.getLoadCapacity());
+        assertEquals(1, responseDto.getPassengerCapacity());
         assertEquals(vehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("TRUCK", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -399,6 +528,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
 
         assertEquals(firstVehicle.getId(), firstVehicleDto.getId());
         assertEquals("CA1234AB", firstVehicleDto.getVehicleNumber());
+        assertEquals(firstVehicle.getLoadCapacity(), firstVehicleDto.getLoadCapacity());
+        assertEquals(firstVehicle.getPassengerCapacity(), firstVehicleDto.getPassengerCapacity());
         assertEquals(firstVehicleType.getId(), firstVehicleDto.getVehicleTypeId());
         assertEquals("TRUCK", firstVehicleDto.getVehicleTypeName());
         assertEquals(firstCompany.getId(), firstVehicleDto.getTransportCompanyId());
@@ -408,6 +539,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
 
         assertEquals(secondVehicle.getId(), secondVehicleDto.getId());
         assertEquals("CB5678CD", secondVehicleDto.getVehicleNumber());
+        assertEquals(secondVehicle.getLoadCapacity(), secondVehicleDto.getLoadCapacity());
+        assertEquals(secondVehicle.getPassengerCapacity(), secondVehicleDto.getPassengerCapacity());
         assertEquals(secondVehicleType.getId(), secondVehicleDto.getVehicleTypeId());
         assertEquals("BUS", secondVehicleDto.getVehicleTypeName());
         assertEquals(secondCompany.getId(), secondVehicleDto.getTransportCompanyId());
@@ -479,11 +612,15 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
 
         assertEquals(firstVehicle.getId(), firstVehicleDto.getId());
         assertEquals("CA1234AB", firstVehicleDto.getVehicleNumber());
+        assertEquals(firstVehicle.getLoadCapacity(), firstVehicleDto.getLoadCapacity());
+        assertEquals(firstVehicle.getPassengerCapacity(), firstVehicleDto.getPassengerCapacity());
         assertEquals(firstCompany.getId(), firstVehicleDto.getTransportCompanyId());
         assertEquals("Speed Transport", firstVehicleDto.getTransportCompanyName());
 
         assertEquals(secondVehicle.getId(), secondVehicleDto.getId());
         assertEquals("CB5678CD", secondVehicleDto.getVehicleNumber());
+        assertEquals(secondVehicle.getLoadCapacity(), secondVehicleDto.getLoadCapacity());
+        assertEquals(secondVehicle.getPassengerCapacity(), secondVehicleDto.getPassengerCapacity());
         assertEquals(firstCompany.getId(), secondVehicleDto.getTransportCompanyId());
         assertEquals("Speed Transport", secondVehicleDto.getTransportCompanyName());
     }
@@ -557,6 +694,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CB5678CD")
                 .vehicleTypeId(updatedVehicleType.getId())
+                .loadCapacity(new BigDecimal("450.00"))
+                .passengerCapacity(2)
                 .build();
 
         VehicleResponseDto responseDto =
@@ -565,6 +704,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertEquals(originalVehicle.getId(), responseDto.getId());
         assertEquals("CB5678CD", responseDto.getVehicleNumber());
+        assertEquals(dto.getLoadCapacity(), responseDto.getLoadCapacity());
+        assertEquals(dto.getPassengerCapacity(), responseDto.getPassengerCapacity());
         assertEquals(updatedVehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("BUS", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -579,6 +720,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CB5678CD", vehicleFound.getVehicleNumber());
+            assertEquals(dto.getLoadCapacity(), vehicleFound.getLoadCapacity());
+            assertEquals(dto.getPassengerCapacity(), vehicleFound.getPassengerCapacity());
             assertEquals(updatedVehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
@@ -600,6 +743,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CB5678CD")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         long nonExistingVehicleId = 999L;
@@ -660,6 +805,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber(vehicleNumber)
                 .vehicleTypeId(validVehicleTypeId ? vehicleType.getId() : 0L)
+                .loadCapacity(new BigDecimal("450.00"))
+                .passengerCapacity(2)
                 .build();
 
         ConstraintViolationException exception = assertThrows(
@@ -688,6 +835,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
 
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
@@ -734,6 +883,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CB5678CD")
                 .vehicleTypeId(nonExistingVehicleTypeId)
+                .loadCapacity(new BigDecimal("450.00"))
+                .passengerCapacity(2)
                 .build();
 
         IllegalArgumentException exception = assertThrows(
@@ -758,6 +909,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
 
             assertEquals(originalVehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
@@ -816,6 +969,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber(secondVehicle.getVehicleNumber())
                 .vehicleTypeId(updatedVehicleType.getId())
+                .loadCapacity(new BigDecimal("450.00"))
+                .passengerCapacity(2)
                 .build();
 
         IllegalArgumentException exception = assertThrows(
@@ -842,6 +997,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
 
             assertEquals(originalVehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
@@ -893,6 +1050,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber(originalVehicle.getVehicleNumber())
                 .vehicleTypeId(updatedVehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         VehicleResponseDto responseDto =
@@ -901,6 +1060,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertEquals(originalVehicle.getId(), responseDto.getId());
         assertEquals("CA1234AB", responseDto.getVehicleNumber());
+        assertEquals(new BigDecimal("400.00"), responseDto.getLoadCapacity());
+        assertEquals(1, responseDto.getPassengerCapacity());
         assertEquals(updatedVehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("BUS", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -915,6 +1076,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(updatedVehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(updatedQualification.getId(),
@@ -950,6 +1113,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CB5678CD")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         VehicleResponseDto responseDto =
@@ -958,6 +1123,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertEquals(originalVehicle.getId(), responseDto.getId());
         assertEquals("CB5678CD", responseDto.getVehicleNumber());
+        assertEquals(new BigDecimal("400.00"), responseDto.getLoadCapacity());
+        assertEquals(1, responseDto.getPassengerCapacity());
         assertEquals(vehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("TRUCK", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -972,6 +1139,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CB5678CD", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(qualification.getId(),
@@ -1027,6 +1196,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         VehicleDto dto = VehicleDto.builder()
                 .vehicleNumber("CB5678CD")
                 .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("400.00"))
+                .passengerCapacity(1)
                 .build();
 
         VehicleResponseDto responseDto =
@@ -1035,6 +1206,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
         assertNotNull(responseDto);
         assertEquals(originalVehicle.getId(), responseDto.getId());
         assertEquals("CB5678CD", responseDto.getVehicleNumber());
+        assertEquals(new BigDecimal("400.00"), responseDto.getLoadCapacity());
+        assertEquals(1, responseDto.getPassengerCapacity());
         assertEquals(vehicleType.getId(), responseDto.getVehicleTypeId());
         assertEquals("TRUCK", responseDto.getVehicleTypeName());
         assertEquals(transportCompany.getId(), responseDto.getTransportCompanyId());
@@ -1049,6 +1222,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(originalVehicle.getId(), vehicleFound.getId());
             assertEquals("CB5678CD", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
@@ -1065,6 +1240,263 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
                     tripFound.getTransportCompany().getId());
         }
     }
+
+    @Test
+    public void givenLoadCapacityAboveMaximum_whenUpdateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CB5678CD")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("500.01"))
+                .passengerCapacity(6)
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.updateVehicle(vehicle.getId(), dto)
+        );
+
+        assertEquals(
+                "Load capacity cannot exceed 500.00 kg for vehicle type CAR!",
+                exception.getMessage()
+        );
+
+        VehicleResponseDto result = vehicleService.getVehicleById(vehicle.getId());
+
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(vehicleType.getId(), result.getVehicleTypeId());
+        assertEquals(vehicle.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), result.getPassengerCapacity());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+    }
+
+    @Test
+    public void givenPassengerCapacityAboveMaximum_whenUpdateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CB5678CD")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("450.00"))
+                .passengerCapacity(9)
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.updateVehicle(vehicle.getId(), dto)
+        );
+
+        assertEquals(
+                "Passenger capacity cannot exceed 8 for vehicle type CAR!",
+                exception.getMessage()
+        );
+
+        VehicleResponseDto result = vehicleService.getVehicleById(vehicle.getId());
+
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(vehicleType.getId(), result.getVehicleTypeId());
+        assertEquals(vehicle.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), result.getPassengerCapacity());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+    }
+
+    @Test
+    public void givenMaximumCapacities_whenUpdateVehicle_thenVehicleIsUpdated() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber(vehicle.getVehicleNumber())
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("500.00"))
+                .passengerCapacity(8)
+                .build();
+
+        VehicleResponseDto result = vehicleService.updateVehicle(vehicle.getId(), dto);
+
+        assertEquals(vehicle.getId(), result.getId());
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(vehicleType.getId(), result.getVehicleTypeId());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+        assertEquals(dto.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(dto.getPassengerCapacity(), result.getPassengerCapacity());
+
+        try (Session session = sessionFactory.openSession()) {
+            Vehicle vehicleFound = session.find(Vehicle.class, vehicle.getId());
+
+            assertNotNull(vehicleFound);
+            assertEquals(dto.getLoadCapacity(), vehicleFound.getLoadCapacity());
+            assertEquals(dto.getPassengerCapacity(), vehicleFound.getPassengerCapacity());
+        }
+    }
+
+    @Test
+    public void givenBothCapacitiesZero_whenUpdateVehicle_thenConstraintViolationException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType vehicleType = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), vehicleType.getId(),
+                new BigDecimal("400.00"), 4);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber("CB5678CD")
+                .vehicleTypeId(vehicleType.getId())
+                .loadCapacity(new BigDecimal("0.00"))
+                .passengerCapacity(0)
+                .build();
+
+        ConstraintViolationException exception = assertThrows(
+                ConstraintViolationException.class,
+                () -> vehicleService.updateVehicle(vehicle.getId(), dto)
+        );
+
+        assertEquals(1, exception.getConstraintViolations().size());
+
+        assertEquals(
+                "Load capacity and passenger capacity cannot both be zero!",
+                exception.getConstraintViolations().iterator().next().getMessage()
+        );
+
+        VehicleResponseDto result = vehicleService.getVehicleById(vehicle.getId());
+
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(vehicleType.getId(), result.getVehicleTypeId());
+        assertEquals(vehicle.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), result.getPassengerCapacity());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+    }
+
+    // TODO: Confirm with the lecturer whether vehicle type and capacity
+// changes should be allowed for vehicles with existing trips.
+    @Test
+    public void givenNewVehicleTypeWithLowerMaxLoadCapacity_whenUpdateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryB = testDataFactory.persistQualification("CATEGORY_B");
+
+        VehicleType van = testDataFactory.persistVehicleType(
+                "VAN", categoryB.getId(), new BigDecimal("1500.00"), 8);
+
+        VehicleType car = testDataFactory.persistVehicleType(
+                "CAR", categoryB.getId(), new BigDecimal("500.00"), 8);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), van.getId(),
+                new BigDecimal("1200.00"), 4);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber(vehicle.getVehicleNumber())
+                .vehicleTypeId(car.getId())
+                .loadCapacity(vehicle.getLoadCapacity())
+                .passengerCapacity(vehicle.getPassengerCapacity())
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.updateVehicle(vehicle.getId(), dto)
+        );
+
+        assertEquals(
+                "Load capacity cannot exceed 500.00 kg for vehicle type CAR!",
+                exception.getMessage()
+        );
+
+        VehicleResponseDto result = vehicleService.getVehicleById(vehicle.getId());
+
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(van.getId(), result.getVehicleTypeId());
+        assertEquals(van.getName(), result.getVehicleTypeName());
+        assertEquals(vehicle.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), result.getPassengerCapacity());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+    }
+
+    // TODO: Confirm with the lecturer whether vehicle type and capacity
+// changes should be allowed for vehicles with existing trips.
+    @Test
+    public void givenNewVehicleTypeWithLowerMaxPassengerCapacity_whenUpdateVehicle_thenIllegalArgumentException() {
+        TransportCompany company = testDataFactory.persistTransportCompany(
+                "Sofia Transport", "+359888111222", "sofia@example.com");
+
+        Qualification categoryD = testDataFactory.persistQualification("CATEGORY_D");
+        Qualification categoryD1 = testDataFactory.persistQualification("CATEGORY_D1");
+
+        VehicleType bus = testDataFactory.persistVehicleType(
+                "BUS", categoryD.getId(), new BigDecimal("3000.00"), 80);
+
+        VehicleType minibus = testDataFactory.persistVehicleType(
+                "MINIBUS", categoryD1.getId(), new BigDecimal("1000.00"), 16);
+
+        Vehicle vehicle = testDataFactory.persistVehicle(
+                "CA1234AB", company.getId(), bus.getId(),
+                new BigDecimal("800.00"), 50);
+
+        VehicleDto dto = VehicleDto.builder()
+                .vehicleNumber(vehicle.getVehicleNumber())
+                .vehicleTypeId(minibus.getId())
+                .loadCapacity(vehicle.getLoadCapacity())
+                .passengerCapacity(vehicle.getPassengerCapacity())
+                .build();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> vehicleService.updateVehicle(vehicle.getId(), dto)
+        );
+
+        assertEquals(
+                "Passenger capacity cannot exceed 16 for vehicle type MINIBUS!",
+                exception.getMessage()
+        );
+
+        VehicleResponseDto result = vehicleService.getVehicleById(vehicle.getId());
+
+        assertEquals(vehicle.getVehicleNumber(), result.getVehicleNumber());
+        assertEquals(bus.getId(), result.getVehicleTypeId());
+        assertEquals(bus.getName(), result.getVehicleTypeName());
+        assertEquals(categoryD.getId(), result.getRequiredQualificationId());
+        assertEquals(vehicle.getLoadCapacity(), result.getLoadCapacity());
+        assertEquals(vehicle.getPassengerCapacity(), result.getPassengerCapacity());
+        assertEquals(company.getId(), result.getTransportCompanyId());
+    }
+
+
 
     // Verifies the current physical deletion of a vehicle without associated trips.
 // TODO: Review this test after clarifying the deletion strategy with the lecturer.
@@ -1202,6 +1634,8 @@ class VehicleServiceImplTest extends BaseIntegrationTest {
             assertNotNull(vehicleFound);
             assertEquals(vehicle.getId(), vehicleFound.getId());
             assertEquals("CA1234AB", vehicleFound.getVehicleNumber());
+            assertEquals(new BigDecimal("400.00"), vehicleFound.getLoadCapacity());
+            assertEquals(1, vehicleFound.getPassengerCapacity());
             assertEquals(vehicleType.getId(),
                     vehicleFound.getVehicleType().getId());
             assertEquals(transportCompany.getId(),
